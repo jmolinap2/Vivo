@@ -20,6 +20,15 @@ se recupera solo de lo que suele romper este tipo de apps.
 Pendiente (no incluido): **video animado en la pantalla de bloqueo** (ver
 [docs/DECISIONES.md](docs/DECISIONES.md), sección "Pantalla de bloqueo").
 
+## Instalación
+
+1. Descarga **Vivo-Setup-1.0.0.exe** desde [Releases](https://github.com/jmolinap2/Vivo/releases/latest).
+2. Ejecútalo. No pide permisos de administrador (se instala solo para tu usuario).
+3. Marca *Iniciar Vivo con Windows* si quieres que arranque solo, sin ventana.
+
+Requisitos: Windows 10 (2004) o Windows 11, 64 bits. No hace falta instalar .NET: viene incluido.
+Desinstalar: *Configuración → Aplicaciones*. Los ajustes quedan en `%APPDATA%\Vivo` (bórralos si quieres limpiar todo).
+
 ## Uso
 
 1. Abre Vivo y pulsa **Añadir video** (o arrastra archivos a la ventana).
@@ -35,9 +44,20 @@ Requisitos: .NET SDK 10 (Windows x64). Reproduce con [LibVLC](https://www.videol
 cd src\Vivo
 dotnet build -c Release
 dotnet run -c Release
-# Publicar autocontenido (no requiere instalar .NET)
-dotnet publish -c Release -r win-x64 --self-contained -o ..\..\dist
 ```
+
+### Generar el instalador
+
+Requiere [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+# Resultado: dist\Vivo-Setup-1.0.0.exe
+```
+
+El script publica la app autocontenida y compila [installer/Vivo.iss](installer/Vivo.iss).
+El `.exe` no se guarda en el repositorio (pesa ~100 MB): se adjunta a cada
+*Release* de GitHub.
 
 ## Documentación
 
