@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.wpftmp
+*_wpftmp.csproj
+*.user
+*.suo
+.vs/
+dist/
+publish/
+*.nupkg
+
+# Editores / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Datos locales de Vivo (nunca van al repo)
+settings.json
+vivo.log
+lockscreen-*.png

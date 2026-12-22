@@ -1,0 +1,185 @@
+<Window x:Class="Vivo.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Vivo.UI"
+        Title="Vivo" Width="1080" Height="800" MinWidth="820" MinHeight="520"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        AllowDrop="True" Drop="OnDrop" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal" FontFamily="Segoe UI Variable Text, Segoe UI">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="430"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Biblioteca -->
+        <Grid Grid.Column="0" Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="+ Añadir video" Command="{Binding AddCommand}"
+                        Visibility="{Binding IsSingleView, Converter={StaticResource B2V}}"/>
+                <TextBlock Text="Tus fondos" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <ListBox Grid.Row="1" Style="{StaticResource Seg}" Margin="0,16,0,0" HorizontalAlignment="Left" Width="330"
+                     ItemsSource="{Binding Modes}" SelectedValue="{Binding ViewMode}" AutomationProperties.Name="Modo"/>
+
+            <!-- Zona de arrastre / panel de carpeta -->
+            <Border Grid.Row="2" Margin="0,16,0,16" CornerRadius="10"
+                    Visibility="{Binding IsSingleView, Converter={StaticResource B2V}}"
+                    BorderThickness="1.5" Padding="16,14">
+                <Border.BorderBrush>
+                    <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing Brush="#4A4A55">
+                                <GeometryDrawing.Geometry>
+                                    <GeometryGroup><RectangleGeometry Rect="0,0,4,1"/><RectangleGeometry Rect="0,0,1,4"/></GeometryGroup>
+                                </GeometryDrawing.Geometry>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Border.BorderBrush>
+                <TextBlock Text="{Binding EmptyText}" Foreground="{StaticResource Muted}" FontSize="13"/>
+            </Border>
+
+            <Border Grid.Row="2" Margin="0,16,0,16" CornerRadius="10" Background="#232328" BorderBrush="#3A3A42" BorderThickness="1" Padding="16,14"
+                    Visibility="{Binding IsFolderView, Converter={StaticResource B2V}}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" MinHeight="36" Content="Cambiar carpeta" Command="{Binding ChooseFolderCommand}"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FolderName}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding FolderCount}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,12,0,0">
+                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Seg}" ItemsSource="{Binding Everys}" SelectedValue="{Binding Every}" Width="250" AutomationProperties.Name="Cambiar cada"/>
+                        <TextBlock Text="Cambiar cada" FontSize="13" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" MinHeight="36" Content="Siguiente fondo ▸" Command="{Binding NextCommand}"/>
+                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="0,0,12,0" IsChecked="{Binding Shuffle}" AutomationProperties.Name="Orden aleatorio"/>
+                        <TextBlock Text="Orden aleatorio" FontSize="13" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <ListBox Grid.Row="3" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Biblioteca">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Margin" Value="0,0,14,14"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Frame" Width="188" CornerRadius="10" Background="{StaticResource Surface}" BorderThickness="2" BorderBrush="Transparent">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <StackPanel.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Quitar de la biblioteca" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                </ContextMenu>
+                            </StackPanel.ContextMenu>
+                            <Grid Height="104" ClipToBounds="True">
+                                <Grid.Clip><RectangleGeometry Rect="0,0,184,104" RadiusX="8" RadiusY="8"/></Grid.Clip>
+                                <Border Background="#111114"/>
+                                <Image Source="{Binding Thumb}" Stretch="UniformToFill"/>
+                                <Border Visibility="{Binding HasBadge, Converter={StaticResource B2V}}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
+                                        Background="{StaticResource Accent}" CornerRadius="10" Padding="8,2">
+                                    <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource OnAccent}"/>
+                                </Border>
+                            </Grid>
+                            <StackPanel Margin="11,9,11,11">
+                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Meta}" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Grid.Row="4" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}"
+                       Text="Formatos: MP4, MKV, WebM, MOV, AVI, GIF. Vivo sigue en la bandeja del sistema al cerrar esta ventana."/>
+        </Grid>
+
+        <!-- Vista previa y ajustes -->
+        <Border Grid.Column="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Margin="0,0,-12,0" Padding="0,0,12,0">
+                <StackPanel>
+                <Border Height="215" CornerRadius="10" Background="Black" BorderBrush="#3A3A42" BorderThickness="1">
+                    <Grid ClipToBounds="True">
+                        <Grid.Clip><RectangleGeometry Rect="0,0,380,213" RadiusX="9" RadiusY="9"/></Grid.Clip>
+                        <Image Source="{Binding Selected.Thumb}" Stretch="UniformToFill"/>
+                        <Button Style="{StaticResource Btn}" Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Background="#B80F0F14" BorderBrush="#59FFFFFF"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" MinHeight="36"/>
+                    </Grid>
+                </Border>
+
+                <DockPanel Margin="0,14,0,0">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Stats}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Selected.Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                </DockPanel>
+
+                <StackPanel Margin="0,14,0,0">
+                    <StackPanel Visibility="{Binding HasMultipleMonitors, Converter={StaticResource B2V}}" Margin="0,0,0,14">
+                        <TextBlock Text="Monitor" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
+                        <ListBox Style="{StaticResource Seg}" ItemsSource="{Binding Monitors}" SelectedValue="{Binding Monitor}" AutomationProperties.Name="Monitor"/>
+                    </StackPanel>
+                    <TextBlock Text="Ajuste" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
+                    <ListBox Style="{StaticResource Seg}" ItemsSource="{Binding Fits}" SelectedValue="{Binding Fit}" AutomationProperties.Name="Ajuste"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,14,0,0">
+                    <ui:SettingRow Title="Sin sonido" Hint="El video se reproduce en silencio" IsOn="{Binding Muted, Mode=TwoWay}"/>
+                    <ui:SettingRow Title="Pausar cuando no se ve" Hint="Con apps maximizadas, juegos o batería baja" IsOn="{Binding SmartPause, Mode=TwoWay}"/>
+                    <ui:SettingRow Title="Usar en la pantalla de bloqueo" Hint="Windows solo admite imagen fija: usa un fotograma" IsOn="{Binding LockScreen, Mode=TwoWay}"/>
+                    <TextBlock Text="{Binding LockNote}" TextWrapping="Wrap" FontSize="12" Foreground="#FFB4A0" Margin="0,0,0,6"/>
+                    <ui:SettingRow Title="Iniciar con Windows" Hint="Se abre solo, sin ventana" IsOn="{Binding StartWithWindows, Mode=TwoWay}"/>
+                </StackPanel>
+
+                </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" Margin="0,14,0,0">
+                    <Border Height="48" CornerRadius="8" Background="#1F3A2A" BorderBrush="#3D6A4A" BorderThickness="1"
+                            Visibility="{Binding IsApplied, Converter={StaticResource B2V}}">
+                        <TextBlock Text="{Binding AppliedText}" Foreground="#9BE3B3" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Border>
+                    <Button Style="{StaticResource Primary}" Content="{Binding ApplyLabel}" Command="{Binding ApplyCommand}"
+                            Visibility="{Binding NeedsApplyButton, Converter={StaticResource B2V}}"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
